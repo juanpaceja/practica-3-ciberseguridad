@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Pro — Administración</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/>
+            </svg>
+          </div>
+          <div class="logo-text">Cinema<span>Pro</span></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Principal</p>
+
+        <a href="/catalog.html" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Catálogo
+        </a>
+
+        <a href="/admin.html" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Administrar
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="sidebarAvatarLetter">A</div>
+          <div class="user-details">
+            <p class="user-name" id="sidebarUsername">admin</p>
+            <p class="user-role" id="sidebarRole">admin</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" style="width:100%;justify-content:center;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1>Panel de Administración</h1>
+          <p>Gestiona el catálogo de películas</p>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-primary" id="addMovieBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Agregar Película
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="15" rx="2" ry="2"/>
+                <polyline points="17 2 12 7 7 2"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-value" id="statTotal">—</p>
+              <p class="stat-label">Total de Películas</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16M4 12h16M4 18h7"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-value" id="statGenres">—</p>
+              <p class="stat-label">Géneros Distintos</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-value" id="statLatestYear">—</p>
+              <p class="stat-label">Año más Reciente</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <div class="table-header">
+            <h2>Listado de Películas</h2>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Poster</th>
+                  <th>Título</th>
+                  <th>Género</th>
+                  <th>Año</th>
+                  <th>Director</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="moviesTableBody">
+                <tr>
+                  <td colspan="7">
+                    <div class="loading-overlay">
+                      <div class="spinner"></div>
+                      <p>Cargando películas...</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== Add/Edit Movie Modal ===== -->
+  <div class="modal-backdrop" id="movieModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="movieModalTitle">Agregar Película</h2>
+        <button class="modal-close" id="movieModalClose" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="movieFormError" class="form-error"></div>
+
+        <form id="movieForm" novalidate>
+          <input type="hidden" id="movieId" />
+
+          <div class="form-group">
+            <label for="movieTitle" class="form-label">Título *</label>
+            <input type="text" id="movieTitle" class="form-input" placeholder="Ej: El Padrino" required />
+            <p class="input-error" id="movieTitleError"></p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="movieGenre" class="form-label">Género *</label>
+              <select id="movieGenre" class="form-input" required>
+                <option value="">Seleccionar...</option>
+                <option value="Acción">Acción</option>
+                <option value="Drama">Drama</option>
+                <option value="Sci-Fi">Sci-Fi</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Crimen">Crimen</option>
+                <option value="Aventura">Aventura</option>
+                <option value="Comedia">Comedia</option>
+                <option value="Romance">Romance</option>
+                <option value="Terror">Terror</option>
+                <option value="Animación">Animación</option>
+              </select>
+              <p class="input-error" id="movieGenreError"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="movieYear" class="form-label">Año *</label>
+              <input type="number" id="movieYear" class="form-input" placeholder="Ej: 2024" min="1888" max="2030" required />
+              <p class="input-error" id="movieYearError"></p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="movieDirector" class="form-label">Director *</label>
+            <input type="text" id="movieDirector" class="form-input" placeholder="Ej: Christopher Nolan" required />
+            <p class="input-error" id="movieDirectorError"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="movieSynopsis" class="form-label">Sinopsis</label>
+            <textarea id="movieSynopsis" class="form-input" placeholder="Breve descripción de la película..." rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="moviePosterUrl" class="form-label">URL del Poster</label>
+            <input type="url" id="moviePosterUrl" class="form-input" placeholder="https://..." />
+            <p class="input-error" id="moviePosterError"></p>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="movieModalCancel">Cancelar</button>
+        <button class="btn btn-primary" id="movieFormSubmit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Delete Confirm Modal ===== -->
+  <div class="modal-backdrop" id="deleteModalBackdrop">
+    <div class="modal confirm-modal" role="dialog" aria-modal="true" style="max-width:400px;">
+      <div class="modal-body">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6"/><path d="M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </div>
+        <p class="confirm-title">Eliminar Película</p>
+        <p class="confirm-text" id="deleteMovieTitle">¿Estás seguro de que deseas eliminar esta película? Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer" style="justify-content:center;gap:12px;">
+        <button class="btn btn-ghost" id="deleteCancelBtn">Cancelar</button>
+        <button class="btn btn-danger" id="deleteConfirmBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
