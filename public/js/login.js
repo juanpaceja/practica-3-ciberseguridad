@@ -11,21 +11,55 @@
   const formError   = document.getElementById('formError');
   const loginBtn    = document.getElementById('loginBtn');
 
-  // If already authenticated, redirect to catalog
-  checkAlreadyAuthenticated();
+  let recaptchaSiteKey = null;
+
+  // Fetch public config, load reCAPTCHA script if configured, then check auth
+  init();
+
+  async function init() {
+    await loadConfig();
+    await checkAlreadyAuthenticated();
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch('/api/config');
+      const config = await res.json();
+      if (config.recaptchaSiteKey) {
+        recaptchaSiteKey = config.recaptchaSiteKey;
+        await loadRecaptchaScript(recaptchaSiteKey);
+      }
+    } catch (_) {}
+  }
+
+  function loadRecaptchaScript(siteKey) {
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+      script.onload = resolve;
+      script.onerror = resolve; // non-blocking — login still works if reCAPTCHA fails to load
+      document.head.appendChild(script);
+    });
+  }
+
+  async function getRecaptchaToken() {
+    if (!recaptchaSiteKey || typeof grecaptcha === 'undefined') return null;
+    try {
+      await new Promise((resolve) => grecaptcha.ready(resolve));
+      return await grecaptcha.execute(recaptchaSiteKey, { action: 'login' });
+    } catch (_) {
+      return null;
+    }
+  }
 
   async function checkAlreadyAuthenticated() {
     try {
       const res = await fetch('/api/auth/verify', { credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
-        if (data.authenticated) {
-          window.location.href = '/catalog.html';
-        }
+        if (data.authenticated) window.location.href = '/catalog.html';
       }
-    } catch (_) {
-      // Not authenticated — stay on login page
-    }
+    } catch (_) {}
   }
 
   function showError(message) {
@@ -57,7 +91,6 @@
     const username = usernameEl.value.trim();
     const password = passwordEl.value;
 
-    // Basic client-side validation
     if (!username) {
       showError('Por favor ingresa tu nombre de usuario.');
       usernameEl.focus();
@@ -73,17 +106,18 @@
     setLoading(true);
 
     try {
+      const recaptchaToken = await getRecaptchaToken();
+
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, recaptchaToken }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        // Successful login — redirect to catalog
         window.location.href = '/catalog.html';
       } else {
         showError(data.error || 'Credenciales incorrectas. Intenta nuevamente.');
@@ -97,7 +131,6 @@
     }
   });
 
-  // Clear error on input
   usernameEl.addEventListener('input', hideError);
   passwordEl.addEventListener('input', hideError);
 })();

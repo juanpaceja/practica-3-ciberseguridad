@@ -107,23 +107,24 @@
     }
 
     moviesGrid.innerHTML = filtered.map(movie => createMovieCard(movie)).join('');
+    attachImageErrorHandlers(moviesGrid);
   }
 
   function createMovieCard(movie) {
     const safeTitle    = escapeHtml(movie.title);
     const safeGenre    = escapeHtml(movie.genre);
     const safeDirector = escapeHtml(movie.director);
-    const posterUrl    = movie.poster_url || '';
+    // escapeHtml prevents javascript: URLs and attribute injection (XSS)
+    const safePosterUrl = escapeHtml(movie.poster_url || '');
 
     return `
       <article class="movie-card" data-id="${movie.id}" tabindex="0" role="button" aria-label="Ver detalles de ${safeTitle}">
         <div class="movie-poster">
-          ${posterUrl
+          ${safePosterUrl
             ? `<img
-                src="${posterUrl}"
+                src="${safePosterUrl}"
                 alt="Poster de ${safeTitle}"
                 loading="lazy"
-                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
                />
                <div class="movie-poster-fallback" style="display:none;">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -154,6 +155,17 @@
           </div>
         </div>
       </article>`;
+  }
+
+  // Replaces inline onerror handlers — required for strict CSP (no 'unsafe-inline' in scriptSrc)
+  function attachImageErrorHandlers(container) {
+    container.querySelectorAll('img').forEach((img) => {
+      img.addEventListener('error', function () {
+        this.style.display = 'none';
+        const fallback = this.nextElementSibling;
+        if (fallback) fallback.style.display = 'flex';
+      });
+    });
   }
 
   function showLoading() {

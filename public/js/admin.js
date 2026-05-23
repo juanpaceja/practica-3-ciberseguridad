@@ -122,6 +122,18 @@
     }
 
     tableBody.innerHTML = movies.map(movie => createTableRow(movie)).join('');
+    attachImageErrorHandlers(tableBody);
+  }
+
+  // Replaces inline onerror handlers — required for strict CSP (no 'unsafe-inline' in scriptSrc)
+  function attachImageErrorHandlers(container) {
+    container.querySelectorAll('img').forEach((img) => {
+      img.addEventListener('error', function () {
+        this.style.display = 'none';
+        const placeholder = this.nextElementSibling;
+        if (placeholder) placeholder.style.display = 'flex';
+      });
+    });
   }
 
   function createTableRow(movie) {
@@ -136,7 +148,6 @@
            alt="Poster"
            class="table-poster"
            loading="lazy"
-           onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
          />
          <div class="table-poster-placeholder" style="display:none;">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>

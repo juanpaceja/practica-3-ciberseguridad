@@ -3,6 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const { initDb } = require('./database/db');
 
@@ -24,12 +25,29 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'https://image.tmdb.org', 'https://placehold.co', 'https:'],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
-        connectSrc: ["'self'"],
+        // 'unsafe-inline' removed — inline event handlers replaced with addEventListener
+        scriptSrc: ["'self'", 'https://www.google.com', 'https://www.gstatic.com'],
+        connectSrc: ["'self'", 'https://www.google.com'],
+        // Blocks plugin-based XXE vectors (Flash, Silverlight, etc.)
+        objectSrc: ["'none'"],
+        frameSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
       },
     },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   })
 );
+
+// Global API rate limiter — DoS protection
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  message: { error: 'Too many requests from this IP. Please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/', globalLimiter);
 
 // CORS — restrictive: only same origin in production
 app.use(
@@ -52,6 +70,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Redirect root to login
 app.get('/', (req, res) => {
   res.redirect('/login.html');
+});
+
+// Public config endpoint — exposes only non-sensitive values
+app.get('/api/config', (req, res) => {
+  res.json({ recaptchaSiteKey: process.env.RECAPTCHA_SITE_KEY || null });
 });
 
 // API routes

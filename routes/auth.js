@@ -1,10 +1,46 @@
 const express = require('express');
 const router = express.Router();
+const https = require('https');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const { getDb } = require('../database/db');
+
+// Verify reCAPTCHA v3 token with Google's API
+function verifyRecaptcha(token) {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return Promise.resolve(true); // skip when not configured
+
+  return new Promise((resolve) => {
+    const body = `secret=${encodeURIComponent(secret)}&response=${encodeURIComponent(token || '')}`;
+    const options = {
+      hostname: 'www.google.com',
+      port: 443,
+      path: '/recaptcha/api/siteverify',
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Content-Length': Buffer.byteLength(body),
+      },
+    };
+    const req = https.request(options, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try {
+          const result = JSON.parse(data);
+          // score is only present for v3; v2 tokens have no score field
+          const passed = result.success && (result.score === undefined || result.score >= 0.5);
+          resolve(passed);
+        } catch (_) { resolve(false); }
+      });
+    });
+    req.on('error', () => resolve(false));
+    req.write(body);
+    req.end();
+  });
+}
 
 // Rate limiter: 5 attempts per 15 minutes
 const loginLimiter = rateLimit({
@@ -28,6 +64,10 @@ router.post(
     body('password')
       .notEmpty().withMessage('Password is required.')
       .isLength({ min: 6, max: 128 }).withMessage('Password must be between 6 and 128 characters.'),
+    body('recaptchaToken')
+      .optional({ nullable: true })
+      .isString()
+      .isLength({ max: 4096 }),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -35,7 +75,18 @@ router.post(
       return res.status(400).json({ error: errors.array()[0].msg });
     }
 
-    const { username, password } = req.body;
+    const { username, password, recaptchaToken } = req.body;
+
+    // reCAPTCHA verification (enforced when RECAPTCHA_SECRET_KEY is set)
+    if (process.env.RECAPTCHA_SECRET_KEY) {
+      if (!recaptchaToken) {
+        return res.status(400).json({ error: 'reCAPTCHA token is required.' });
+      }
+      const captchaOk = await verifyRecaptcha(recaptchaToken);
+      if (!captchaOk) {
+        return res.status(400).json({ error: 'reCAPTCHA verification failed. Please try again.' });
+      }
+    }
 
     try {
       const db = getDb();
